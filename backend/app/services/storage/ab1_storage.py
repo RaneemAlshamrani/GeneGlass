@@ -15,6 +15,7 @@ MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB
 CHUNK_SIZE = 1024 * 1024  # 1 MB
 
 
+# Raghad: Validate, stream, hash, and store an AB1 upload inside its owner's directory.
 async def save_ab1_file(
     upload: UploadFile,
     user_id: int,
@@ -46,6 +47,8 @@ async def save_ab1_file(
     sha256 = hashlib.sha256()
     total_size = 0
 
+    # Stream in bounded chunks so an oversized upload is rejected without
+    # loading the complete sequencing file into server memory.
     try:
         with destination.open("xb") as output:
             while True:
@@ -71,6 +74,7 @@ async def save_ab1_file(
                 detail="The uploaded file is empty.",
             )
 
+        # The extension is not sufficient: genuine ABI files start with ABIF.
         with destination.open("rb") as saved_file:
             signature = saved_file.read(4)
 
@@ -90,6 +94,7 @@ async def save_ab1_file(
         await upload.close()
 
 
+# Raghad: Delete only a directly managed .ab1 file and reject path or symlink escapes.
 def delete_owned_ab1_file(file_path: str | Path | None, user_id: int) -> bool:
     """Best-effort deletion confined to a user's directly managed AB1 files.
 

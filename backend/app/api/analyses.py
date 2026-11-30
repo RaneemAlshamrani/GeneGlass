@@ -150,6 +150,7 @@ def _report_summary_map(
     return summaries
 
 
+# Raghad: Run secure upload, duplicate detection, parsing, target mapping, and initial QC.
 @analyses_router.post("", status_code=status.HTTP_201_CREATED)
 async def upload_analysis(
     current_user: Annotated[User, Depends(get_current_user)],
@@ -163,6 +164,7 @@ async def upload_analysis(
         user_id=current_user.id,
     )
 
+    # The content hash catches the same AB1 even when it is renamed.
     existing_analysis = session.scalar(
         select(Analysis).where(
             Analysis.user_id == current_user.id,
@@ -469,6 +471,7 @@ def get_analysis_details(
     }
 
 
+# Raghad: Remove only managed AB1 files after their database records are committed.
 def _remove_owned_upload_files(paths: set[str], user_id: int) -> None:
     """Delete only managed AB1 files owned by the current user."""
     for raw_path in paths:
@@ -480,6 +483,7 @@ def _remove_owned_upload_files(paths: set[str], user_id: int) -> None:
     except OSError:
         pass
 
+# Raghad: Delete one owned analysis, its dependent records, and managed AB1 files.
 @analyses_router.delete("/{analysis_id}")
 def delete_analysis(
     analysis_id: int,
@@ -503,6 +507,8 @@ def delete_analysis(
         ]
         if path
     }
+    # Record the deletion in the same transaction; its nullable analysis FK
+    # lets the audit event survive after the analysis row is removed.
     add_audit_event(
         session,
         actor_id=current_user.id,
@@ -528,6 +534,7 @@ def delete_analysis(
 
 
 # chromatogram-viewer-v1
+# Raghad: Return the unmodified trace arrays only to the analysis owner.
 @analyses_router.get("/{analysis_id}/chromatogram")
 def get_analysis_chromatogram(
     analysis_id: int,
@@ -543,6 +550,7 @@ def get_analysis_chromatogram(
     except (ValueError, OSError, FileNotFoundError) as exc:
         raise HTTPException(status_code=422, detail="Chromatogram unavailable for this AB1 file") from exc
 
+# Raghad: Return cached JAK2 evidence or recalculate it when the pipeline version changes.
 @analyses_router.get("/{analysis_id}/jak2-target")
 def get_jak2_target_analysis(
     analysis_id: int,
@@ -733,6 +741,7 @@ class PreliminaryQCDecisionInput(BaseModel):
     comment: str | None = Field(default=None, max_length=2000)
 
 
+# Raghad: Retrieve the most recent append-only specialist QC decision.
 def get_latest_preliminary_qc_decision(
     session: Session, analysis_id: int,
 ) -> PreliminaryQCDecision | None:
@@ -744,6 +753,7 @@ def get_latest_preliminary_qc_decision(
     )
 
 
+# Raghad: Treat malformed or missing target evidence as not found and fail safely.
 def _qc_target_found(analysis: Analysis) -> bool:
     try:
         preliminary = json.loads(analysis.preliminary_result_json or "{}")
@@ -752,6 +762,7 @@ def _qc_target_found(analysis: Analysis) -> bool:
     return isinstance(preliminary, dict) and preliminary.get("found") is True
 
 
+# Raghad: Enforce the human QC gate in the backend before any new AI inference.
 def require_preliminary_qc_approval(
     session: Session,
     analysis: Analysis,
@@ -783,6 +794,7 @@ def require_preliminary_qc_approval(
     return None
 
 
+# Raghad: Return target availability and the latest QC decision to the workflow UI.
 @analyses_router.get("/{analysis_id}/preliminary-qc-decision")
 def get_preliminary_qc_decision(
     analysis_id: int,
@@ -801,6 +813,7 @@ def get_preliminary_qc_decision(
     }
 
 
+# Raghad: Append Continue Analysis or Request Repeat with the reviewer and reason.
 @analyses_router.post("/{analysis_id}/preliminary-qc-decision")
 def save_preliminary_qc_decision(
     analysis_id: int,

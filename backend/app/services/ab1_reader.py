@@ -8,6 +8,7 @@ from Bio import SeqIO
 from Bio.SeqRecord import SeqRecord
 
 
+# Raghad: Parse the called sequence, Phred scores, trace channels, and peak locations.
 def read_ab1_file(file_path: str | Path) -> dict[str, Any]:
     """Extract sequencing data from an AB1 file."""
 
@@ -49,6 +50,7 @@ def read_ab1_file(file_path: str | Path) -> dict[str, Any]:
 
 # chromatogram-viewer-v1
 
+# Raghad: Resolve raw DATA channels through FWO_1 instead of assuming one dye order.
 def read_chromatogram(file_path: str | Path) -> dict[str, Any]:
     """Read raw fluorescence traces using the AB1 dye/base order (FWO_1)."""
     record = SeqIO.read(str(file_path), "abi")
@@ -63,6 +65,7 @@ def read_chromatogram(file_path: str | Path) -> dict[str, Any]:
     positions = [int(x) for x in raw.get("PLOC2", [])]
     sequence = str(record.seq)
     quality = [int(x) for x in record.letter_annotations.get("phred_quality", [])]
+    # A viewer must never receive misaligned sequence, quality, or peak arrays.
     if not all(traces.values()) or len(positions) != len(sequence) or len(quality) != len(sequence):
         raise ValueError("Incomplete AB1 chromatogram data")
     if any(p < 0 or p >= len(next(iter(traces.values()))) for p in positions):

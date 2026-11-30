@@ -137,6 +137,7 @@ const DEFAULT_INTERPRETATIONS = {
     return "Not reviewed";
   }
 
+  // Raghad: Find the ACAT motif nearest the mapped target for the initial viewer window.
   function findNearbyMotif(sequence, targetBase, motif = "ACAT") {
     if (!sequence) return null;
     const normalized = sequence.toUpperCase();
@@ -153,6 +154,7 @@ const DEFAULT_INTERPRETATIONS = {
     return best ? { startBase: best.start + 1, endBase: best.start + motif.length } : null;
   }
 
+  // Raghad: Open the chromatogram around nine target-centered bases by default.
   function chromatogramOptions(trace, targetBase, readDirection = "Forward") {
     return {
       targetBase: Number.isInteger(targetBase) && targetBase > 0 ? targetBase : undefined,
@@ -533,6 +535,7 @@ function setReportAvailability() {
   }
 
 
+  // Raghad: Add one readable sequencing-quality measurement to the QC card.
   function qcMetric(label, value) {
     const item = document.createElement("div");
     item.className = "initial-qc-metric";
@@ -544,6 +547,7 @@ function setReportAvailability() {
     initialQcMetrics.append(item);
   }
 
+  // Raghad: Present target mapping, global quality, local signal evidence, and QC state.
   function showQcState(qc, details, targetResult, targetLoadError = null) {
     currentQc = qc;
     const mapped = qc.target_found === true;
@@ -612,6 +616,7 @@ function setReportAvailability() {
     modelNext.disabled = true;
   }
 
+  // Raghad: Require an explicit reason for repeat requests or QC overrides.
   function openQcReason(decision) {
     if (qcSaving || !currentQc) return;
     qcReasonMode = decision;
@@ -639,6 +644,7 @@ function setReportAvailability() {
     initialQcMessage.textContent = "";
   }
 
+  // Raghad: Save the specialist QC gate and block duplicate or unsafe submissions.
   async function saveQcChoice(decision) {
     if (!activeAnalysisId || !currentQc || qcSaving) return;
     // Prevent duplicate repeat requests from repeated clicks.
@@ -682,6 +688,7 @@ function setReportAvailability() {
     }
   }
 
+  // Raghad: Load the owned analysis, original trace, JAK2 target, and saved QC decision.
   async function loadAnalysis(analysisId, uploadResult = null, requestedStep = 1) {
     const headers = authHeaders();
     if (!headers || !apiBaseUrl) throw new Error("Please sign in again; API configuration is unavailable.");
@@ -885,6 +892,7 @@ function editSavedReport() {
     }
   }
 
+  // Raghad: Upload the selected AB1 and start the target-centered QC workflow.
   button.addEventListener("click", async () => {
     const file = fileInput.files?.[0];
     if (!file) return;

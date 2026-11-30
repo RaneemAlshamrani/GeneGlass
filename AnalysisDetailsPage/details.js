@@ -72,6 +72,7 @@
     return Number.isFinite(Number(value)) ? Number(value).toFixed(3) : "N/A";
   }
 
+  // Raghad: Reopen saved chromatograms around the ACAT motif nearest the target.
   function findNearbyMotif(sequence, targetBase, motif = "ACAT") {
     if (!sequence || !Number.isInteger(targetBase)) return null;
     const normalized = sequence.toUpperCase();
@@ -319,6 +320,7 @@
     return true;
   }
 
+  // Raghad: Warn about an alternative-dominant pattern without assigning a genotype.
   function showUnsupportedTargetAdvisory(pattern) {
     document.getElementById("geneglassUnsupportedNotice")?.remove();
     if (!pattern?.review_recommended) return;
@@ -354,6 +356,7 @@
     evidenceBadge.dataset.status = "review";
   }
 
+  // Raghad: Summarize mapped target, peak, alignment, and local QC evidence.
   function renderEvidenceSummary(result) {
     const notFound = result.found === false;
     const status = notFound
@@ -579,6 +582,7 @@
     }
   }
 
+  // Raghad: Restore the saved preliminary QC decision and its blocking state.
   function renderInitialQcState(qc, details) {
     detailsQcCard.hidden = false;
     detailsQcLink.href = `../AnalysisPage/analysis.html?id=${analysisId}`;

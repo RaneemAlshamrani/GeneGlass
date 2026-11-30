@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.models.analysis import Analysis
 
 
+# Raghad: Use the same 404 for missing and foreign records to avoid leaking ownership.
 def get_owned_analysis(session: Session, analysis_id: int, user_id: int) -> Analysis:
     """Return a user's analysis or the same 404 for missing and foreign IDs."""
     analysis = session.scalar(

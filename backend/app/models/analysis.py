@@ -39,6 +39,7 @@ class QCStatus(str, Enum):
     FAILED = "failed"
 
 
+# Raghad: Persist the uploaded AB1 identity, processing state, and preliminary QC evidence.
 class Analysis(TimestampMixin, Base):
     __tablename__ = "analyses"
 

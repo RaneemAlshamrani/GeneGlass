@@ -15,6 +15,7 @@ MIN_READ_COVERAGE_PERCENT = 50.0
 MAX_COMPETING_PEAK_TO_ALT_RATIO = 0.15
 
 
+# Raghad: Flag an alternative-dominant target for review without calling it homozygous.
 def assess_unsupported_target_pattern(*, target: dict, peaks: dict) -> dict[str, Any]:
     """Suggest specialist review when the raw alternate signal overwhelmingly dominates.
 
@@ -73,7 +74,7 @@ def assess_unsupported_target_pattern(*, target: dict, peaks: dict) -> dict[str,
         "reason": "Target peak metrics displayed for manual specialist inspection.",
     })
 
-    # Guard against unsupported conclusions from poor mapping or low-quality calls.
+    # Apply the advisory only when mapping and base quality are technically usable.
     eligible = (
         quality >= MIN_TARGET_PHRED
         and identity >= MIN_ALIGNMENT_IDENTITY_PERCENT

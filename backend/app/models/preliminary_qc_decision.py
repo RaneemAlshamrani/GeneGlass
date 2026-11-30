@@ -13,6 +13,7 @@ class QCDecision(str, Enum):
     REQUEST_REPEAT = "request_repeat"
 
 
+# Raghad: Keep each specialist QC gate decision as a separate traceable record.
 class PreliminaryQCDecision(TimestampMixin, Base):
     __tablename__ = "preliminary_qc_decisions"
 

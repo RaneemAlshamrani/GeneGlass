@@ -10,6 +10,7 @@ const DNA_COMPLEMENT = Object.freeze({
   B: "V", D: "H", H: "D", V: "B", N: "N"
 });
 
+// Raghad: Normalize primer input while preserving valid IUPAC ambiguity codes.
 function normalizeDnaQuery(value) {
   return String(value || "")
     .toUpperCase()
@@ -17,10 +18,12 @@ function normalizeDnaQuery(value) {
     .replace(/[\s\-_]/g, "");
 }
 
+// Raghad: Build the opposite-strand sequence used by the display orientation control.
 function reverseComplement(sequence) {
   return [...sequence].reverse().map((base) => DNA_COMPLEMENT[base] || "").join("");
 }
 
+// Raghad: Find overlapping primer or motif matches in the currently displayed strand.
 function findSequenceMatches(readSequence, query, direction) {
   // Search the sequence currently displayed, not both strand orientations.
   const pattern = [...query].map((base) => `[${DNA_IUPAC[base]}]`).join("");
@@ -32,6 +35,7 @@ function findSequenceMatches(readSequence, query, direction) {
   }));
 }
 
+// Raghad: Render the original AB1 fluorescence traces without altering stored data.
 window.GeneGlassChromatogram = {
   render: function (trace, options = {}) {
     const section = document.getElementById("chromatogramSection");
@@ -74,6 +78,8 @@ window.GeneGlassChromatogram = {
       channels: rawChannels,
       quality: rawQuality
     };
+    // Reverse positions and swap complementary channels so the same physical
+    // signal can be inspected in the opposite biological orientation.
     const flippedData = {
       sequence: reverseComplement(rawSequence),
       positions: [...rawPositions].reverse().map((position) => sampleEnd - position),
@@ -208,6 +214,7 @@ window.GeneGlassChromatogram = {
       return Math.max(0, Math.min(n - count, Math.round(value)));
     }
 
+    // Raghad: Keep the orientation label synchronized with the displayed trace.
     function updateDirectionButton() {
       const nextDirection = displayDirection === "Forward" ? "Reverse" : "Forward";
       directionButton.textContent = `Current: ${displayDirection} · Switch to ${nextDirection}`;
@@ -311,6 +318,7 @@ window.GeneGlassChromatogram = {
       }
     }
 
+    // Raghad: Validate an IUPAC DNA query and center the next matching region.
     function runSequenceSearch() {
       const query = normalizeDnaQuery(sequenceInput.value);
       if (query.length < 3) {
@@ -350,6 +358,7 @@ window.GeneGlassChromatogram = {
       draw();
     }
 
+    // Raghad: Draw all four raw channels, base labels, target marker, and quality evidence.
     function draw() {
       first = clampFirst(first);
       const last = first + count - 1;
@@ -567,6 +576,7 @@ window.GeneGlassChromatogram = {
       }
     }
 
+    // Raghad: Change the visible base count while preserving the user's anchor point.
     function zoom(nextCount, anchor = first + (count - 1) / 2) {
       count = Math.max(Math.min(5, n), Math.min(Math.min(100, n), Math.round(nextCount)));
       first = clampFirst(anchor - Math.floor(count / 2));
@@ -609,6 +619,7 @@ window.GeneGlassChromatogram = {
     goInput.oninput = () => goInput.setCustomValidity("");
 
     updateDirectionButton();
+    // Raghad: Switch only the visualization; model features still use the original AB1.
     directionButton.onclick = () => {
       const previousCenter = first + (count - 1) / 2;
       showingFlipped = !showingFlipped;

@@ -39,6 +39,7 @@ JAK2_PIPELINE_VERSION = "jak2-genomic-grch38-v2"
 MIN_ALIGNMENT_IDENTITY_PERCENT = 80.0
 MIN_ALIGNMENT_READ_COVERAGE_PERCENT = 50.0
 
+# Raghad: Load the pinned transcript reference used to report the HGVS coordinate.
 def load_jak2_reference() -> str:
     """Load the JAK2 transcript reference used for HGVS conversion."""
     record = SeqIO.read(REFERENCE_PATH, "fasta")
@@ -49,6 +50,7 @@ def load_jak2_reference() -> str:
     return str(record.seq).upper()
 
 
+# Raghad: Validate the pinned GRCh38 window and its expected V617F reference allele.
 def load_jak2_genomic_reference() -> str:
     """Load the pinned GRCh38 JAK2 exon 14 genomic window."""
 
@@ -69,6 +71,7 @@ def load_jak2_genomic_reference() -> str:
     return sequence
 
 
+# Raghad: Expose one consistent set of genomic, transcript, and coding coordinates.
 def get_jak2_target() -> dict:
     """Return pinned genomic and transcript coordinates for JAK2 V617F."""
     return {
@@ -81,6 +84,7 @@ def get_jak2_target() -> dict:
     }
 
 
+# Raghad: Align both read orientations and retain the stronger JAK2 local alignment.
 def align_ab1_to_jak2(ab1_sequence: str) -> dict:
     """Align AB1 to the pinned JAK2 genomic window in both orientations."""
     reference = load_jak2_genomic_reference()
@@ -104,6 +108,8 @@ def align_ab1_to_jak2(ab1_sequence: str) -> dict:
     aligner.open_gap_score = -5
     aligner.extend_gap_score = -1
 
+    # Sanger reads may originate from either primer direction, so orientation
+    # must be inferred rather than assumed from a fixed AB1 base number.
     forward = aligner.align(reference, sequence)[0]
 
     reverse_sequence = str(Seq(sequence).reverse_complement())
@@ -159,6 +165,7 @@ def align_ab1_to_jak2(ab1_sequence: str) -> dict:
     }
 
 
+# Raghad: Translate the fixed GRCh38 V617F coordinate into this AB1 read's index.
 def find_jak2_v617f_position(ab1_sequence: str) -> dict:
     """Map the JAK2 V617F reference position to an AB1 base index."""
     result = align_ab1_to_jak2(ab1_sequence)
@@ -179,6 +186,8 @@ def find_jak2_v617f_position(ab1_sequence: str) -> dict:
             # Aligned blocks contain corresponding bases.
             oriented_index = read_start + offset
 
+            # Convert the oriented alignment index back to the original AB1
+            # coordinate used by quality scores and chromatogram peak positions.
             if result["direction"] == "Reverse":
                 original_index = read_length - 1 - oriented_index
             else:
@@ -227,6 +236,7 @@ def find_jak2_v617f_position(ab1_sequence: str) -> dict:
         "reason": "Target position is not covered by the alignment.",
     }
 
+# Raghad: Read the mapped target Phred score as preliminary review evidence.
 def check_target_quality(
     ab1_base_index: int,
     quality_scores: list[int],
@@ -258,6 +268,7 @@ def check_target_quality(
         "needs_review": requires_quality_review,
     }
 
+# Raghad: Combine reference mapping and target-base quality in one result.
 def analyze_jak2_target(
     ab1_sequence: str,
     quality_scores: list[int],
@@ -293,6 +304,7 @@ def analyze_jak2_target(
         ),
     }
 
+# Raghad: Measure the four raw channel heights at the mapped target peak.
 def analyze_target_peaks(
     base_index: int,
     base_positions: list[int],
@@ -341,6 +353,7 @@ def analyze_target_peaks(
         "needs_review": overlap_ratio is None,
     }
 
+# Raghad: Preserve descriptive neighboring peak evidence without classifying a variant.
 def analyze_target_region(
     base_index: int,
     sequence: str,
@@ -396,6 +409,7 @@ def analyze_target_region(
     }
 
 
+# Raghad: Orchestrate target mapping, peak evidence, local QC, and review reasons.
 def analyze_jak2_chromatogram(data: dict) -> dict:
     """Combine target mapping, Phred quality, and peak analysis."""
 
@@ -436,6 +450,7 @@ def analyze_jak2_chromatogram(data: dict) -> dict:
 
     unsupported_pattern = assess_unsupported_target_pattern(target=result, peaks=peaks)
 
+    # Review flags are technical safeguards; they are not mutation calls.
     review_reasons = []
     identity = result.get("alignment_identity_percentage", 0.0)
     coverage = result.get("alignment_coverage_percentage", 0.0)

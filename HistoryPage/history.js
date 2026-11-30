@@ -151,6 +151,7 @@
     return td;
   }
 
+  // Raghad: Confirm destructive deletion before removing an owned analysis and its files.
   async function deleteAnalysis(analysis, button) {
     const confirmed = window.confirm(
       `Delete “${analysis.original_file_name}” from History?\n\n` +

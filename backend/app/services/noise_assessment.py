@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Any
 
 
+# Raghad: Describe local secondary peaks and Phred values without filtering the signal.
 def assess_target_noise(
     *,
     base_index: int,
@@ -46,6 +47,8 @@ def assess_target_noise(
             "is_target": idx == base_index,
         })
 
+    # Exclude the target from flank summaries because a real heterozygous peak
+    # must not be mislabeled as background noise.
     flank = [p for p in points if not p["is_target"]]
     flank_ratios = [p["secondary_to_primary_ratio"] for p in flank if p["secondary_to_primary_ratio"] is not None]
     flank_phred = [p["phred"] for p in flank]

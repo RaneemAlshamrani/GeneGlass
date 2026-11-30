@@ -7,6 +7,7 @@ from typing import Any
 DEFAULT_QUALITY_THRESHOLD = 20
 
 
+# Raghad: Calculate quality metrics without modifying the original AB1 trace arrays.
 def clean_sequence(
     sequence: str,
     quality_scores: list[int],
@@ -29,6 +30,7 @@ def clean_sequence(
     low_quality_positions = []
     retained_positions = []
 
+    # Q20 is a preliminary technical threshold, not a clinical decision rule.
     for index, (base, quality) in enumerate(zip(sequence, quality_scores)):
         if quality < quality_threshold:
             low_quality_positions.append(index)
