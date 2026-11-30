@@ -19,6 +19,7 @@ TARGET_CLASS = "hetero"
 _EXPLAINER_CACHE: dict[int, tuple[Any, dict[str, Any], str, str]] = {}
 
 
+# Raneem: Load the stored SHAP background data and calculate its SHA-256 hash.
 def _load_background() -> tuple[dict[str, Any], str]:
     raw = BACKGROUND_PATH.read_bytes()
     payload = json.loads(raw.decode("utf-8"))
@@ -26,6 +27,7 @@ def _load_background() -> tuple[dict[str, Any], str]:
     return payload, digest
 
 
+# Raneem: Validate the background data, then create or reuse the Tree SHAP explainer.
 def _get_explainer(
     model: Any,
     feature_names: list[str],
@@ -64,6 +66,7 @@ def _get_explainer(
     return cached
 
 
+# Raneem: Calculate how each feature affects the Heterozygous probability and verify the total.
 def explain_hetero_probability(
     model: Any,
     row: pd.DataFrame,
@@ -136,6 +139,7 @@ def explain_hetero_probability(
     }
 
 
+# Raneem: Return a clear unavailable status when SHAP cannot provide an explanation.
 def unavailable_explanation(reason: str) -> dict[str, Any]:
     return {
         "available": False,

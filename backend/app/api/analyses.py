@@ -644,6 +644,7 @@ def get_jak2_target_analysis(
         "result": result,
     }
 
+# Raneem: Verify that the analysis is JAK2 V617F and has an AB1 file before AI prediction.
 def _require_ai_target_and_file(analysis: Analysis) -> None:
     """Check the JAK2 V617F target and availability of the AB1 file path."""
     if analysis.gene != "JAK2" or analysis.target_variant != "V617F":
@@ -655,6 +656,7 @@ def _require_ai_target_and_file(analysis: Analysis) -> None:
         raise HTTPException(status_code=422, detail="AB1 file path unavailable")
 
 
+# Raneem: Return a saved AI result or run and save a prediction after the required QC approval.
 @analyses_router.get("/{analysis_id}/ai-prediction")
 def get_ai_prediction(
     analysis_id: int,
@@ -693,6 +695,7 @@ def get_ai_prediction(
     return serialize_prediction(record)
 
 
+# Raneem: Re-run the AI model after QC approval and save a new result without overwriting history.
 @analyses_router.post("/{analysis_id}/ai-prediction/refresh")
 def refresh_ai_prediction(
     analysis_id: int,

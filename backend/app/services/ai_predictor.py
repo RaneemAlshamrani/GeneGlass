@@ -26,6 +26,7 @@ LIMITATIONS = (
 )
 
 
+# Raneem: Identify the trained model and calculate a version hash for the AI files.
 @lru_cache(maxsize=1)
 def get_model_identity() -> dict[str, str]:
     """Return reproducible identities for the model and inference bundle."""
@@ -54,6 +55,7 @@ def get_model_identity() -> dict[str, str]:
     }
 
 
+# Raneem: Load the Random Forest model, metadata, and feature extractor; check feature order.
 @lru_cache(maxsize=1)
 def _load_assets():
     metadata = json.loads((ASSETS / "model_metadata.json").read_text(encoding="utf-8"))
@@ -70,6 +72,7 @@ def _load_assets():
     return model, metadata, module
 
 
+# Raneem: Check QC, extract signal features, predict the class, and explain it with SHAP.
 def predict_ab1(file_path: str | Path, *, qc_passed: bool = True,
                 minimum_class_probability: float | None = None) -> dict[str, Any]:
     """Return Negative/Hetero or Needs Review; no clinical interpretation.

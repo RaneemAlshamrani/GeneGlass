@@ -30,11 +30,13 @@ GENATI_LOGO_PATH = ASSETS_DIR / "genati-logo.jpg"
 INSTITUTE_LOGO_PATH = ASSETS_DIR / "kau-full-logo.png"
 
 
+# Raneem: Convert an optional value to readable text or use a fallback.
 def _clean(value: object | None, fallback: str = "-") -> str:
     text = str(value).strip() if value is not None else ""
     return text or fallback
 
 
+# Raneem: Calculate the patient's age from the date of birth and report date.
 def _age_on(dob: date | None, reference: date | None) -> str:
     if not dob:
         return "-"
@@ -45,6 +47,7 @@ def _age_on(dob: date | None, reference: date | None) -> str:
     return f"{max(0, years)} years"
 
 
+# Raneem: Split long text into lines that fit the PDF layout.
 def _wrapped_lines(text: str, max_chars: int) -> list[str]:
     words = text.split()
     lines: list[str] = []
@@ -61,6 +64,7 @@ def _wrapped_lines(text: str, max_chars: int) -> list[str]:
     return lines or ["-"]
 
 
+# Raneem: Draw the report header, logos, title, and page number.
 def _draw_header(pdf: Canvas, title: str, page_number: int) -> None:
     logo_y = PAGE_HEIGHT - 76
     if GENATI_LOGO_PATH.is_file():
@@ -100,6 +104,7 @@ def _draw_header(pdf: Canvas, title: str, page_number: int) -> None:
     pdf.line(MARGIN, PAGE_HEIGHT - 82, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 82)
 
 
+# Raneem: Print one labeled patient or report detail in the PDF.
 def _draw_field(
     pdf: Canvas,
     label: str,
@@ -118,6 +123,7 @@ def _draw_field(
     pdf.line(x, y - 20, x + width, y - 20)
 
 
+# Raneem: Draw a titled text section and return the next vertical position.
 def _draw_text_section(
     pdf: Canvas,
     title: str,
@@ -136,6 +142,7 @@ def _draw_text_section(
     return y - 8
 
 
+# Raneem: Draw the original A/C/G/T signals and highlight the JAK2 target.
 def _draw_chromatogram(
     pdf: Canvas,
     trace: dict,
@@ -187,6 +194,7 @@ def _draw_chromatogram(
     target_left = (left_position + target_position) / 2
     target_right = (target_position + right_position) / 2
 
+    # Raneem: Convert a signal position into its horizontal position in the PDF plot.
     def map_x(signal_index: float) -> float:
         return plot_x + (
             (signal_index - signal_start) / (signal_end - signal_start)
@@ -246,6 +254,7 @@ def _draw_chromatogram(
             )
 
 
+# Raneem: Create the two-page PDF with the specialist decision and both chromatograms.
 def build_molecular_report_pdf(
     report: MolecularReport,
     analysis: Analysis,
@@ -363,3 +372,4 @@ def build_molecular_report_pdf(
     )
     pdf.save()
     return buffer.getvalue()
+

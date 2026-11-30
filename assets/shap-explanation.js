@@ -9,10 +9,12 @@
     local_noise_ratio: "Background signal noise",
   });
 
+  // Raneem: Convert the model probability into a readable percentage.
   function percent(value) {
     return Number.isFinite(Number(value)) ? `${(Number(value) * 100).toFixed(1)}%` : "N/A";
   }
 
+  // Raneem: Format each SHAP feature value as a percentage, quality score, or number.
   function featureValue(feature, value) {
     if (value === null || value === undefined || !Number.isFinite(Number(value))) return "Unavailable";
     const n = Number(value);
@@ -23,6 +25,7 @@
     return n.toLocaleString(undefined, { maximumFractionDigits: 3 });
   }
 
+  // Raneem: Build the expandable SHAP panel with feature impacts and an evidence-inspection button.
   function create(explanation, onInspect = null) {
     if (!explanation || explanation.available !== true) return null;
     const contributions = Array.isArray(explanation.contributions)
@@ -61,6 +64,7 @@
       const state = document.createElement("span");
       state.className = "gg-inspect-action-status";
       state.setAttribute("role", "status");
+      // Raneem: Open the chromatogram evidence and show a message if it is unavailable.
       button.addEventListener("click", () => {
         state.textContent = onInspect(explanation, button) === false
           ? "Chromatogram or mapped target is not available for inspection."
@@ -124,3 +128,4 @@
 
   window.GeneGlassShapExplanation = Object.freeze({ create });
 })();
+

@@ -29,6 +29,7 @@ from app.services.variant_detector import find_jak2_v617f_position
 reports_router = APIRouter(prefix="/analyses", tags=["reports"])
 
 
+# Raneem: Find the most recent report version saved for this analysis.
 def _latest_report(session: Session, analysis_id: int) -> MolecularReport | None:
     return session.scalar(
         select(MolecularReport)
@@ -38,6 +39,7 @@ def _latest_report(session: Session, analysis_id: int) -> MolecularReport | None
     )
 
 
+# Raneem: Get the latest specialist decision and require a valid result before reporting.
 def _latest_report_decision(session: Session, analysis_id: int) -> ReviewDecision:
     decision = session.scalar(
         select(Review.decision)
@@ -60,6 +62,7 @@ def _latest_report_decision(session: Session, analysis_id: int) -> ReviewDecisio
     return decision
 
 
+# Raneem: Convert a report record into the data sent to the frontend.
 def _serialize(report: MolecularReport) -> dict:
     return {
         "id": report.id,
@@ -88,6 +91,7 @@ def _serialize(report: MolecularReport) -> dict:
     }
 
 
+# Raneem: Create a new editable report version without changing the finalized version.
 def _copy_as_draft(report: MolecularReport, author_id: int) -> MolecularReport:
     return MolecularReport(
         analysis_id=report.analysis_id,
@@ -111,6 +115,7 @@ def _copy_as_draft(report: MolecularReport, author_id: int) -> MolecularReport:
     )
 
 
+# Raneem: Return the latest report for an analysis owned by the current user.
 @reports_router.get("/{analysis_id}/report")
 def get_report(
     analysis_id: int,
@@ -122,6 +127,7 @@ def get_report(
     return {"report": _serialize(report) if report else None}
 
 
+# Raneem: Save report details and an optional Normal Control AB1, keeping version history.
 @reports_router.put("/{analysis_id}/report")
 async def save_report_draft(
     analysis_id: int,
@@ -236,6 +242,7 @@ async def save_report_draft(
     return {"report": _serialize(report)}
 
 
+# Raneem: Check the specialist decision, required fields, and both AB1 files before finalizing.
 @reports_router.post("/{analysis_id}/report/finalize")
 def finalize_report(
     analysis_id: int,
@@ -301,6 +308,7 @@ def finalize_report(
     return {"report": _serialize(report)}
 
 
+# Raneem: Build and return the selected finalized report as a PDF.
 @reports_router.get("/{analysis_id}/report.pdf")
 def download_report_pdf(
     analysis_id: int,
@@ -330,3 +338,4 @@ def download_report_pdf(
             "Content-Disposition": f'inline; filename="GeneGlass-{safe_number}.pdf"'
         },
     )
+

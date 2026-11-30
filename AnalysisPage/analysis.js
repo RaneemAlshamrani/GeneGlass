@@ -164,6 +164,7 @@ const DEFAULT_INTERPRETATIONS = {
     };
   }
 
+  // Raneem: Format AI feature values for display in the evidence inspector.
   function inspectValue(feature, value) {
     if (value === null || value === undefined || !Number.isFinite(Number(value))) return "Unavailable";
     const number = Number(value);
@@ -174,6 +175,7 @@ const DEFAULT_INTERPRETATIONS = {
     return number.toLocaleString(undefined, { maximumFractionDigits: 3 });
   }
 
+  // Raneem: Open the AI evidence dialog and link SHAP features to the chromatogram.
   function openShapInspector(explanation, trigger) {
     if (!chromatogramController?.canInspect?.() || !section?.isConnected ||
         !Array.isArray(explanation?.contributions) || !explanation.contributions.length) {
@@ -239,6 +241,7 @@ const DEFAULT_INTERPRETATIONS = {
     originalParent.append(dialog);
 
     const buttons = [];
+    // Raneem: Highlight the currently selected AI evidence option.
     function setActive(button) {
       for (const candidate of buttons) {
         const active = candidate === button;
@@ -247,6 +250,7 @@ const DEFAULT_INTERPRETATIONS = {
       }
     }
 
+    // Raneem: Show reference and alternative peak measurements on the chromatogram.
     function showPeaks(button) {
       setActive(button);
       const reference = featureData.get("reference_peak")?.value;
@@ -260,6 +264,7 @@ const DEFAULT_INTERPRETATIONS = {
       chromatogramController.focusFeature("peak_overlap_score", overlap);
     }
 
+    // Raneem: Show the Phred quality value and its SHAP impact.
     function showQuality(button) {
       setActive(button);
       const item = featureData.get("phred_quality");
@@ -271,6 +276,7 @@ const DEFAULT_INTERPRETATIONS = {
       chromatogramController.focusFeature("phred_quality", item?.value);
     }
 
+    // Raneem: Add a selectable evidence option to the AI inspector.
     function addChoice(title, subtitle, handler) {
       const button = document.createElement("button");
       button.type = "button";
@@ -357,6 +363,7 @@ const DEFAULT_INTERPRETATIONS = {
   }
 }
 
+// Raneem: Enable report actions only when a specialist decision is saved.
 function setReportAvailability() {
   const decisionIsFinal = REPORTABLE_DECISIONS.has(latestReviewDecision);
 
@@ -407,6 +414,7 @@ function setReportAvailability() {
   }
 }
 
+  // Raneem: Fill the report form with previously saved report details.
   function populateReportDraft(report) {
     if (!report) return;
     const values = {
@@ -459,6 +467,7 @@ function setReportAvailability() {
     message.textContent = "";
   });
 
+  // Raneem: Display the AI class, probabilities, review status, and SHAP explanation.
   function renderAiResult(data) {
     document.getElementById("analysisAiResult")?.remove();
     const panel = document.createElement("section");
@@ -587,6 +596,7 @@ function setReportAvailability() {
     }
   }
 
+  // Raneem: Show why an AI result is unavailable and disable the next step.
   function renderAiNotice(title, content) {
     document.getElementById("analysisAiResult")?.remove();
     const panel = document.createElement("section");
@@ -787,6 +797,7 @@ function setReportAvailability() {
     }
   }
 
+  // Raneem: Fetch and open the finalized PDF version of the current report.
   async function downloadSavedReport() {
     if (!activeAnalysisId || !savedReport?.download_url) return;
     const previewWindow = window.open("", "_blank");
@@ -811,6 +822,7 @@ function setReportAvailability() {
     }
   }
 
+// Raneem: Open a finalized report for editing as a new version.
 function editSavedReport() {
   if (!savedReport || savedReport.status !== "finalized") return;
 
@@ -828,6 +840,7 @@ function editSavedReport() {
   });
 }
 
+  // Raneem: Save report data, finalize the report, and open its PDF.
   async function createReport(event) {
     event.preventDefault();
     if (!activeAnalysisId || !REPORTABLE_DECISIONS.has(latestReviewDecision)) return;

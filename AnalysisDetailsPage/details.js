@@ -92,6 +92,7 @@
       : null;
   }
 
+  // Raneem: Format a model feature value for the SHAP evidence inspector.
   function inspectValue(feature, value) {
     if (
       value === null ||
@@ -111,6 +112,7 @@
     return number.toLocaleString(undefined, { maximumFractionDigits: 3 });
   }
 
+  // Raneem: Open an interactive view of SHAP features alongside the original chromatogram.
   function openShapInspector(explanation, trigger) {
     if (
       !chromatogramController?.canInspect?.() ||
@@ -187,6 +189,7 @@
     originalParent.append(dialog);
 
     const buttons = [];
+    // Raneem: Highlight the currently selected evidence option.
     function setActive(button) {
       for (const candidate of buttons) {
         const active = candidate === button;
@@ -195,6 +198,7 @@
       }
     }
 
+    // Raneem: Show the reference and alternative peak measurements on the chromatogram.
     function showPeaks(button) {
       setActive(button);
       const reference = featureData.get("reference_peak")?.value;
@@ -209,6 +213,7 @@
       chromatogramController.focusFeature("peak_overlap_score", overlap);
     }
 
+    // Raneem: Show the target base quality and its contribution to the model output.
     function showQuality(button) {
       setActive(button);
       const item = featureData.get("phred_quality");
@@ -221,6 +226,7 @@
       chromatogramController.focusFeature("phred_quality", item?.value);
     }
 
+    // Raneem: Create an option for inspecting a specific piece of AI evidence.
     function addChoice(title, subtitle, handler) {
       const button = document.createElement("button");
       button.type = "button";
@@ -408,11 +414,13 @@
     });
   }
 
+  // Raneem: Convert a model probability into a readable percentage.
   function probabilityLabel(value) {
     const number = Number(value);
     return Number.isFinite(number) ? `${(number * 100).toFixed(1)}%` : "N/A";
   }
 
+  // Raneem: Create a labeled probability bar for an AI classification.
   function createPredictionMetric(label, value, tone) {
     const metric = document.createElement("div");
     metric.className = "prediction-metric";
@@ -437,6 +445,7 @@
     return metric;
   }
 
+  // Raneem: Display the model result, class probabilities, and SHAP explanation.
   function renderAiPrediction(data) {
     aiPrediction.classList.remove("ai-gate-notice");
     aiPrediction.replaceChildren();
@@ -535,6 +544,7 @@
     aiPrediction.append(header, body);
   }
 
+  // Raneem: Show Needs Review when the AI result cannot be loaded.
   function renderAiPredictionError(messageText) {
     renderAiPrediction({
       status: "Needs Review",
@@ -544,6 +554,7 @@
     });
   }
 
+  // Raneem: Request the stored AI prediction and display it or an error message.
   async function loadAiPrediction(token) {
     try {
       const response = await fetch(
@@ -623,6 +634,7 @@
     }
   }
 
+  // Raneem: Explain why the AI result is unavailable when target mapping or QC blocks it.
   function renderAiGateNotice(title, messageText) {
     aiPrediction.classList.add("ai-gate-notice");
     aiPrediction.replaceChildren();
@@ -637,6 +649,7 @@
     aiPrediction.append(titleNode, note);
   }
 
+  // Raneem: Show whether a PDF report is finalized, missing, or needs an update.
   function renderSavedReport(report) {
     savedReport = report;
     continueReportLink.href = `../AnalysisPage/analysis.html?id=${analysisId}&report=1`;
@@ -683,6 +696,7 @@
     continueReportLink.hidden = true;
   }
 
+  // Raneem: Fetch the finalized PDF report and open it for viewing.
   async function downloadSavedReport() {
     const token = window.GeneGlassAuth?.token;
     if (!token || !savedReport?.download_url) return;

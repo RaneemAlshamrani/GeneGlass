@@ -19,6 +19,7 @@ aligner.mismatch_score = -3
 aligner.open_gap_score = -5
 aligner.extend_gap_score = -1
 
+# Raneem: Map the JAK2 target in an AB1 read and extract the seven features used by the AI model.
 def extract_features(file_path):
     record = SeqIO.read(str(file_path), "abi")
     sequence = str(record.seq).upper()

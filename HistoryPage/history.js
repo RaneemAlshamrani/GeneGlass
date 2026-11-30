@@ -32,6 +32,7 @@
     return window.GeneGlassAuth?.token;
   }
 
+  // Raneem: Choose the result label shown in History using the saved QC and AI status.
   function getResultLabel(analysis) {
     const qc = savedQc.get(Number(analysis.id));
     if (qc?.target_found === false) return "Target Not Found";
@@ -44,6 +45,7 @@
     return "Not available";
   }
 
+  // Raneem: Convert the saved analysis date into a readable date for the table.
   function formatDate(dateValue) {
     if (!dateValue) return "—";
     const date = new Date(dateValue);
@@ -51,6 +53,7 @@
     return date.toLocaleDateString();
   }
 
+  // Raneem: Show a loading message while the analysis history is being fetched.
   function setLoading() {
     rows.replaceChildren();
     empty.hidden = false;
@@ -61,6 +64,7 @@
     pagination.hidden = true;
   }
 
+  // Raneem: Show an error message when the analysis history cannot be loaded.
   function setError(errorMessage) {
     rows.replaceChildren();
     empty.hidden = false;
@@ -72,6 +76,7 @@
     count.textContent = "0 analyses";
   }
 
+  // Raneem: Show a message when there are no analyses or no matching search results.
   function setEmptyState(isFiltered) {
     empty.hidden = false;
     empty.querySelector("h3").textContent = isFiltered
@@ -83,12 +88,14 @@
     pagination.hidden = true;
   }
 
+  // Raneem: Create a table cell and show a dash when its value is missing.
   function createCell(value) {
     const td = document.createElement("td");
     td.textContent = value ?? "—";
     return td;
   }
 
+  // Raneem: Download and open the finalized PDF report for a saved analysis.
   async function downloadReport(analysis, button) {
     const token = getToken();
     const path = analysis.report?.download_url;
@@ -117,6 +124,7 @@
     }
   }
 
+  // Raneem: Display the report download button or a link to complete the report.
   function createReportCell(analysis) {
     const td = document.createElement("td");
     td.className = "history-report-cell";
@@ -172,6 +180,7 @@
     }
   }
 
+  // Raneem: Build the History table rows with analysis details and action buttons.
   function renderRows(analyses) {
     rows.replaceChildren();
     for (const analysis of analyses) {
@@ -202,6 +211,7 @@
       rows.appendChild(tr);
     }
   }
+  // Raneem: Update the page number and enable or disable navigation buttons.
   function updatePagination() {
     pageInfo.textContent =
       totalPages > 0
@@ -213,6 +223,7 @@
     pagination.hidden = totalPages <= 1;
   }
 
+  // Raneem: Fetch the analysis history with search, filters, and pagination, then update the table.
   async function loadHistory() {
     const token = getToken();
     if (!token) return;

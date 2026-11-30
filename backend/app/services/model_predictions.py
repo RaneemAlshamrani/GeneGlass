@@ -13,6 +13,7 @@ from app.models.model_prediction import ModelPrediction
 from app.services.ai_predictor import get_model_identity, predict_ab1
 
 
+# Raneem: Summarize a saved AI prediction for the History and Dashboard pages.
 def prediction_summary(
     record: ModelPrediction | None,
     *,
@@ -38,6 +39,7 @@ def prediction_summary(
     }
 
 
+# Raneem: Convert a stored prediction, features, and SHAP results into an API response.
 def serialize_prediction(record: ModelPrediction) -> dict:
     probabilities = None
     if (
@@ -82,6 +84,7 @@ def serialize_prediction(record: ModelPrediction) -> dict:
     }
 
 
+# Raneem: Find the most recent AI prediction saved for one analysis.
 def latest_prediction(
     session: Session,
     analysis_id: int,
@@ -94,6 +97,7 @@ def latest_prediction(
     )
 
 
+# Raneem: Retrieve the latest saved AI prediction for multiple analyses.
 def latest_prediction_map(
     session: Session,
     analysis_ids: Iterable[int],
@@ -113,6 +117,7 @@ def latest_prediction_map(
     return {record.analysis_id: record for record in records}
 
 
+# Raneem: Run the AI model and save its result, probabilities, features, and SHAP explanation.
 def record_prediction(
     session: Session,
     analysis: Analysis,
@@ -156,6 +161,7 @@ def record_prediction(
     return record
 
 
+# Raneem: Reuse the current prediction or save a new one when the model or QC changes.
 def get_or_record_current_prediction(
     session: Session,
     analysis: Analysis,
